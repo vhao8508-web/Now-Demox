@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NOWVIPOK · ULTRA</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;user-select:none}
+        @keyframes glow{0%{box-shadow:0 0 10px #ff69b4}50%{box-shadow:0 0 40px #ff69b4,0 0 80px #ff69b444}100%{box-shadow:0 0 10px #ff69b4}}
+        @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+        @keyframes floatText{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+        @keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+        @keyframes slideIn{0%{opacity:0;transform:translateX(20px)}100%{opacity:1;transform:translateX(0)}}
+        @keyframes fadeIn{0%{opacity:0;transform:scale(0.95)}100%{opacity:1;transform:scale(1)}}
+        @keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+        @keyframes sparkle{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+        body{background:linear-gradient(135deg,#ffd1dc,#ffb6c1,#ff69b4);display:flex;justify-content:center;align-items:center;min-height:100vh;font-family:'Segoe UI',system-ui,sans-serif;padding:10px;margin:0}
+        .menu{background:linear-gradient(145deg,#fff0f5,#ffe4ec);border-radius:40px;padding:22px 18px 18px;max-width:480px;width:100%;border:2px solid #ff69b466;box-shadow:0 30px 80px rgba(255,105,180,0.2);position:relative;overflow:hidden}
+        .menu::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 0%,#ff69b415,transparent 70%);pointer-events:none}
+        .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;position:relative;z-index:1}
+        .header-left{display:flex;flex-direction:column}
+        .header-left .badge{display:inline-block;background:#ff69b422;border:1px solid #ff69b444;border-radius:40px;padding:2px 14px;font-size:8px;color:#ff1493;letter-spacing:2px;text-transform:uppercase;width:fit-content}
+        .header-left h1{font-size:28px;font-weight:900;background:linear-gradient(135deg,#ff1493,#ff69b4,#ff1493);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:floatText 3s ease-in-out infinite,gradientShift 4s ease infinite;line-height:1.1}
+        .hamburger{background:#ff69b422;border:1px solid #ff69b444;border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:4px;z-index:10;transition:0.2s}
+        .hamburger:hover{background:#ff69b433}
+        .hamburger span{display:block;width:24px;height:2px;background:#ff1493;border-radius:4px;transition:0.3s}
+        .hamburger.active span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+        .hamburger.active span:nth-child(2){opacity:0}
+        .hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+        .drawer{position:absolute;top:60px;right:0;background:#fff0f5;border:1px solid #ff69b444;border-radius:16px;padding:16px 18px;min-width:220px;display:none;z-index:20;box-shadow:0 20px 60px rgba(255,105,180,0.3);animation:slideIn 0.25s ease}
+        .drawer.open{display:block}
+        .drawer .drawer-title{color:#ff1493;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;border-bottom:1px solid #ff69b433;padding-bottom:8px}
+        .drawer .drawer-item{display:flex;align-items:center;gap:10px;color:#333;font-size:13px;padding:8px 6px;border-radius:10px;transition:0.15s;cursor:pointer;text-decoration:none}
+        .drawer .drawer-item:hover{background:#ff69b422}
+        .drawer .drawer-item .icon{font-size:18px}
+        .drawer .drawer-item .label{font-weight:500}
+        .drawer .drawer-item .arrow{color:#ff69b488;font-size:12px;margin-left:auto}
+        .owner-line{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;position:relative;z-index:1}
+        .owner-line .owner{color:#ff1493;font-size:12px;background:#ff69b422;padding:4px 16px;border-radius:30px;border:1px solid #ff69b444}
+        .owner-line .owner i{color:#ff1493;font-style:normal}
+        .owner-line .version-tag{font-size:9px;color:#ff69b488;background:#fff0f5;padding:3px 14px;border-radius:30px;border:1px solid #ff69b433}
+        .stats{display:flex;justify-content:space-between;background:#fff0f5;border-radius:16px;padding:8px 14px;margin-bottom:12px;border:1px solid #ff69b433;position:relative;z-index:1}
+        .stats .stat{text-align:center;flex:1}
+        .stats .stat .num{color:#ff1493;font-size:15px;font-weight:700}
+        .stats .stat .label{color:#ff69b488;font-size:7px;text-transform:uppercase;letter-spacing:1px}
+        .stats .stat .num.on{animation:pulse 1s infinite}
+        .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fff0f5;border-radius:12px;padding:10px;border:1px solid #ff69b433;margin-bottom:12px;display:none}
+        .info-grid .item{text-align:center}
+        .info-grid .item .val{color:#ff1493;font-size:14px;font-weight:700}
+        .info-grid .item .lbl{color:#ff69b488;font-size:8px;text-transform:uppercase;letter-spacing:0.5px}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:1}
+        .btn{background:#fff0f5;border:none;border-radius:18px;padding:12px 4px;color:#333;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:all 0.2s ease;cursor:pointer;border:1px solid #ff69b433;min-height:64px;position:relative;overflow:hidden}
+        .btn .icon{font-size:20px;line-height:1.2}
+        .btn .label{font-size:9px;opacity:0.8;letter-spacing:0.3px}
+        .btn .status{font-size:7px;background:#ff69b422;padding:2px 10px;border-radius:20px;color:#ff149388;font-weight:700;transition:0.2s}
+        .btn .glow-effect{position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 30% 30%,#ffffff08,transparent 70%);pointer-events:none}
+        .btn.active{border-color:#ff1493;background:#ff69b422;box-shadow:0 0 25px #ff69b444,inset 0 0 20px #ff69b408;animation:glow 2s infinite}
+        .btn.active .status{background:#ff149322;color:#ff1493}
+        .btn.active .label{color:#ff1493}
+        .btn.full{grid-column:1/-1;background:linear-gradient(135deg,#ff69b422,#ff149322);border-color:#ff69b466;min-height:44px;flex-direction:row;gap:12px}
+        .btn.full .icon{font-size:18px}
+        .btn.full .label{font-size:13px;color:#ff1493}
+        .btn.start{grid-column:1/-1;background:linear-gradient(135deg,#ff1493,#ff69b4);border:none;min-height:48px;flex-direction:row;gap:12px;box-shadow:0 4px 30px #ff149344;margin-top:4px}
+        .btn.start .label{font-size:15px;color:#fff;font-weight:800;letter-spacing:2px}
+        .btn.start .icon{font-size:20px}
+        .btn.start:hover{transform:scale(0.97);box-shadow:0 4px 40px #ff149366}
+        .btn.start .status{background:#ffffff22;color:#fff;font-size:9px}
+        .btn.start .shine{position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);background-size:200% 100%;animation:shine 3s infinite}
+        .toast{margin-top:14px;padding:10px 14px;background:#fff0f5;border-radius:14px;text-align:center;font-size:12px;color:#ff69b488;border:1px solid #ff69b433;min-height:44px;display:flex;align-items:center;justify-content:center;transition:0.3s;position:relative;z-index:1;gap:6px;flex-wrap:wrap}
+        .toast.success{color:#ff1493;border-color:#ff149344;background:#ff69b422}
+        .toast.info{color:#ff69b4;border-color:#ff69b444;background:#ff69b422}
+        .toast.error{color:#d87093;border-color:#ff149344;background:#ff69b422}
+        .toast .toast-icon{font-size:16px}
+        .footer{margin-top:12px;text-align:center;font-size:9px;color:#ff69b488;letter-spacing:1px;position:relative;z-index:1;border-top:1px solid #ff69b433;padding-top:10px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+        .footer span{color:#ff1493;font-weight:600}
+        .footer .version{color:#ff69b488}
+        .key-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(255,105,180,0.2);backdrop-filter:blur(10px);display:flex;justify-content:center;align-items:center;z-index:999;animation:fadeIn 0.3s ease}
+        .key-box{background:linear-gradient(145deg,#fff0f5,#ffe4ec);border-radius:32px;padding:30px 24px;max-width:400px;width:92%;border:2px solid #ff69b466;box-shadow:0 30px 80px rgba(255,105,180,0.2);position:relative;overflow:hidden}
+        .key-box::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 0%,#ff69b415,transparent 70%);pointer-events:none}
+        .key-box h2{color:#ff1493;font-size:24px;text-align:center;margin-bottom:4px;position:relative;z-index:1}
+        .key-box .sub{color:#ff69b488;font-size:13px;text-align:center;margin-bottom:8px;position:relative;z-index:1}
+        .key-box .key-status{color:#ff69b488;font-size:11px;text-align:center;margin-bottom:16px;position:relative;z-index:1}
+        .key-box .key-status span{color:#ff1493}
+        .key-box input{width:100%;padding:14px 16px;border-radius:16px;border:1px solid #ff69b444;background:#fff0f5;color:#333;font-size:16px;outline:none;transition:0.2s;text-align:center;letter-spacing:2px;position:relative;z-index:1}
+        .key-box input:focus{border-color:#ff1493;box-shadow:0 0 20px #ff69b444}
+        .key-box .btn-key{width:100%;padding:14px;border-radius:16px;border:none;background:linear-gradient(135deg,#ff1493,#ff69b4);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;transition:0.2s;position:relative;z-index:1}
+        .key-box .btn-key:hover{transform:scale(0.98);box-shadow:0 4px 30px #ff149344}
+        .key-box .btn-getkey{width:100%;padding:14px;border-radius:16px;border:none;background:linear-gradient(135deg,#ff69b4,#ff1493);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px;transition:0.2s;position:relative;z-index:1}
+        .key-box .btn-getkey:hover{transform:scale(0.98);box-shadow:0 4px 30px #ff69b444}
+        .key-box .key-info{background:#fff0f5;border-radius:12px;padding:12px;margin-top:12px;border:1px solid #ff69b433;display:none}
+        .key-box .key-info .row{display:flex;justify-content:space-between;padding:4px 0;font-size:12px;color:#ff69b488;border-bottom:1px solid #ff69b433}
+        .key-box .key-info .row:last-child{border-bottom:none}
+        .key-box .key-info .row .label{color:#ff69b488}
+        .key-box .key-info .row .value{color:#ff1493;font-weight:600}
+        .key-box .key-info .row .value.expired{color:#d87093}
+        .key-box .error-msg{color:#d87093;font-size:12px;text-align:center;margin-top:8px;min-height:20px;position:relative;z-index:1}
+        .key-box .footer-key{text-align:center;margin-top:14px;font-size:11px;color:#ff69b488;position:relative;z-index:1}
+        .key-box .footer-key span{color:#ff1493}
+        .key-box .admin-panel{margin-top:16px;padding-top:14px;border-top:1px solid #ff69b433;position:relative;z-index:1}
+        .key-box .admin-panel .admin-title{color:#ff69b488;font-size:10px;letter-spacing:2px;text-transform:uppercase;text-align:center;margin-bottom:10px}
+        .key-box .admin-panel .admin-row{display:flex;gap:8px;margin-bottom:8px}
+        .key-box .admin-panel .admin-row input{flex:1;padding:10px 12px;border-radius:12px;border:1px solid #ff69b444;background:#fff0f5;color:#333;font-size:13px;outline:none;text-align:left;letter-spacing:0}
+        .key-box .admin-panel .admin-row input:focus{border-color:#ff1493}
+        .key-box .admin-panel .admin-row .btn-sm{padding:10px 16px;border-radius:12px;border:none;font-weight:600;font-size:12px;cursor:pointer;transition:0.2s}
+        .key-box .admin-panel .admin-row .btn-sm.add{background:#ff69b433;color:#ff1493;border:1px solid #ff69b444}
+        .key-box .admin-panel .admin-row .btn-sm.add:hover{background:#ff69b444}
+        .key-box .admin-panel .admin-row .btn-sm.del{background:#ff149333;color:#d87093;border:1px solid #ff149344}
+        .key-box .admin-panel .admin-row .btn-sm.del:hover{background:#ff149344}
+        .key-box .admin-panel .key-list{max-height:100px;overflow-y:auto;color:#ff69b488;font-size:11px;padding:4px 0}
+        .key-box .admin-panel .key-list .key-item{display:flex;justify-content:space-between;padding:4px 8px;border-radius:8px;background:#fff0f5;margin-bottom:3px;align-items:center}
+        .key-box .admin-panel .key-list .key-item .k{color:#333;font-family:monospace;font-size:10px}
+        .key-box .admin-panel .key-list .key-item .t{color:#ff69b488;font-size:9px}
+        .key-box .admin-panel .key-list .key-item .del-key{color:#d87093;cursor:pointer;font-size:11px}
+        .key-box .admin-panel .key-list .key-item .del-key:hover{color:#ff1493}
+        .key-box .admin-panel .admin-hint{color:#ff69b488;font-size:10px;text-align:center;margin-top:6px}
+        .key-box .admin-panel .admin-hint span{color:#ff1493}
+        .countdown{font-size:13px;color:#ff1493;font-weight:600;margin-top:4px;font-family:monospace}
+        @media (max-width:400px){.header-left h1{font-size:22px}.btn{font-size:10px;padding:8px 2px;min-height:56px}.btn .icon{font-size:18px}.stats .stat .num{font-size:13px}.btn.start .label{font-size:13px}.menu{padding:14px 10px}.btn.full .label{font-size:11px}.drawer{min-width:180px;right:0}.key-box{padding:20px 16px}.info-grid .item .val{font-size:12px}}
+        @media (min-width:600px){.menu{padding:32px 28px;max-width:500px}.btn{min-height:76px;padding:16px 6px}.btn .icon{font-size:24px}.btn .label{font-size:11px}.header-left h1{font-size:34px}}
+    </style>
+</head>
+<body>
+
+<!-- KEY OVERLAY -->
+<div class="key-overlay" id="keyOverlay">
+    <div class="key-box">
+        <h2>🔑 NOWVIPOK</h2>
+        <div class="sub">Nhập key để kích hoạt menu</div>
+        <div class="key-status" id="keyStatus">⏳ Nhập key để đăng nhập</div>
+        <input type="text" id="keyInput" placeholder="Nhập key..." autofocus />
+        <button class="btn-key" id="keySubmit">XÁC NHẬN</button>
+        <button class="btn-getkey" id="getKeyBtn">🎁 GET KEY</button>
+        
+        <!-- THÔNG TIN KEY HIỆN TẠI -->
+        <div class="key-info" id="keyInfo">
+            <div class="row"><span class="label">📌 Key</span><span class="value" id="infoKey">---</span></div>
+            <div class="row"><span class="label">📅 Nhận lúc</span><span class="value" id="infoTime">---</span></div>
+            <div class="row"><span class="label">⏳ Hết hạn</span><span class="value" id="infoExpire">---</span></div>
+            <div class="row"><span class="label">🌐 IP/Thiết bị</span><span class="value" id="infoIP">---</span></div>
+            <div class="row"><span class="label">⏱️ Còn lại</span><span class="value" id="infoRemain">---</span></div>
+        </div>
+        
+        <div class="error-msg" id="keyError"></div>
+        
+        <!-- ADMIN PANEL -->
+        <div class="admin-panel" id="adminPanel" style="display:none;">
+            <div class="admin-title">⚙️ ADMIN PANEL</div>
+            <div class="admin-row">
+                <input type="text" id="adminKeyInput" placeholder="Nhập key mới..." />
+                <button class="btn-sm add" id="adminAddKey">➕ Thêm</button>
+            </div>
+            <div class="admin-row">
+                <input type="text" id="adminDelInput" placeholder="Nhập key cần xóa..." />
+                <button class="btn-sm del" id="adminDelKey">🗑️ Xóa</button>
+            </div>
+            <div class="key-list" id="keyList"></div>
+            <div class="admin-hint">🔑 Admin key: <span>DEPZAIOK</span> (vô hạn)</div>
+        </div>
+        
+        <div class="footer-key">Liên hệ admin: <span>Nowprx</span> · Tiktok: nowprx</div>
+    </div>
+</div>
+
+<!-- MAIN MENU -->
+<div class="menu" id="mainMenu" style="display:none;">
+    <div class="header">
+        <div class="header-left">
+            <div class="badge">⚡ ULTRA PRO</div>
+            <h1>NOWVIPOK</h1>
+        </div>
+        <div class="hamburger" id="hamburger">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <div class="drawer" id="drawer">
+        <div class="drawer-title">📁 MENU</div>
+        <a class="drawer-item" href="#" id="discordBtn">
+            <span class="icon">💬</span>
+            <span class="label">Discord Server</span>
+            <span class="arrow">→</span>
+        </a>
+        <a class="drawer-item" href="#" id="infoBtn">
+            <span class="icon">👤</span>
+            <span class="label">Thông tin</span>
+            <span class="arrow">→</span>
+        </a>
+        <a class="drawer-item" href="#" id="resetDrawerBtn">
+            <span class="icon">🔄</span>
+            <span class="label">Reset tất cả</span>
+            <span class="arrow">→</span>
+        </a>
+        <a class="drawer-item" href="#" id="adminPanelBtn">
+            <span class="icon">⚙️</span>
+            <span class="label">Admin Panel</span>
+            <span class="arrow">→</span>
+        </a>
+        <a class="drawer-item" href="#" id="logoutBtn">
+            <span class="icon">🚪</span>
+            <span class="label">Đăng xuất</span>
+            <span class="arrow">→</span>
+        </a>
+    </div>
+
+    <div class="owner-line">
+        <div class="owner">👑 <i>Nowprx</i> · Tiktok: nowprx</div>
+        <div class="version-tag">v5.0 · ULTRA</div>
+    </div>
+
+    <!-- THÔNG TIN KEY NGOÀI MENU -->
+    <div class="info-grid" id="extInfoGrid">
+        <div class="item"><div class="val" id="extKey">---</div><div class="lbl">🔑 Key</div></div>
+        <div class="item"><div class="val" id="extTime">---</div><div class="lbl">📅 Nhận lúc</div></div>
+        <div class="item"><div class="val" id="extExpire">---</div><div class="lbl">⏳ Hết hạn</div></div>
+        <div class="item"><div class="val" id="extRemain">---</div><div class="lbl">⏱️ Còn lại</div></div>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><div class="num" id="statActive">0</div><div class="label">Đang bật</div></div>
+        <div class="stat"><div class="num" id="statTotal">6</div><div class="label">Tổng</div></div>
+        <div class="stat"><div class="num" id="statStatus">⚡</div><div class="label">Trạng thái</div></div>
+        <div class="stat"><div class="num" id="statKills">0</div><div class="label">Kill</div></div>
+    </div>
+
+    <div class="grid">
+        <button class="btn" data-toggle="aimlock"><span class="glow-effect"></span><span class="icon">🎯</span><span class="label">AIMLOCK</span><span class="status">OFF</span></button>
+        <button class="btn" data-toggle="aimhead"><span class="glow-effect"></span><span class="icon">🔴</span><span class="label">AIM HEAD</span><span class="status">OFF</span></button>
+        <button class="btn" data-toggle="aimbody"><span class="glow-effect"></span><span class="icon">🟡</span><span class="label">AIM BODY</span><span class="status">OFF</span></button>
+        <button class="btn" data-toggle="aimneck"><span class="glow-effect"></span><span class="icon">🟣</span><span class="label">AIM NECK</span><span class="status">OFF</span></button>
+        <button class="btn" data-toggle="esp"><span class="glow-effect"></span><span class="icon">👁️</span><span class="label">ESP</span><span class="status">OFF</span></button>
+        <button class="btn" data-toggle="antiban"><span class="glow-effect"></span><span class="icon">🛡️</span><span class="label">ANTI-BAN</span><span class="status">OFF</span></button>
+
+        <button class="btn full" id="btnAll"><span class="icon">⚡</span><span class="label">BẬT TẤT CẢ</span><span class="status" style="background:#ff69b422;color:#ff1493;">TAP</span></button>
+        <button class="btn start" id="btnStart">
+            <span class="shine"></span>
+            <span class="icon">▶️</span>
+            <span class="label">START GAME</span>
+            <span class="status">VÀO NGAY</span>
+        </button>
+    </div>
+
+    <div class="toast" id="toast"><span class="toast-icon">✅</span><span>Nowprx Ultra · Sẵn sàng</span></div>
+
+    <div class="footer"><span>Nowprx</span><span class="version">v5.0</span><span>🔥 FF ULTRA</span><span>Tiktok: nowprx</span></div>
+</div>
+
+<script>
+(function(){
+    // ========== CẤU HÌNH ==========
+    var ADMIN_KEY = 'DEPZAIOK';
+    var VALID_KEYS = [];
+    var keyTimestamps = {};
+    var usedIPs = {};
+    var isAdmin = false;
+    var isLoggedIn = false;
+    var currentKey = null;
+    var currentIP = null;
+    var countdownInterval = null;
+    var DISCORD_LINK = 'https://discord.gg/SyTx3hZYN';
+
+    // ========== TẠO KEY NGẪU NHIÊN ==========
+    function generateKeys(count) {
+        var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        var keys = [];
+        var used = new Set();
+        var attempts = 0;
+        while (keys.length < count && attempts < 10000) {
+            attempts++;
+            var key = '';
+            for (var i = 0; i < 8; i++) {
+                key += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            if (!used.has(key)) {
+                used.add(key);
+                keys.push(key);
+            }
+        }
+        return keys;
+    }
+
+    // ========== LƯU TRỮ ==========
+    function getDeviceIP() {
+        var ip = localStorage.getItem('nowvipok_ip');
+        if (!ip) {
+            ip = 'DEV_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
+            localStorage.setItem('nowvipok_ip', ip);
+        }
+        return ip;
+    }
+
+    function saveData() {
+        try {
+            localStorage.setItem('nowvipok_keys', JSON.stringify(VALID_KEYS));
+            localStorage.setItem('nowvipok_used_ips', JSON.stringify(usedIPs));
+            localStorage.setItem('nowvipok_timestamps', JSON.stringify(keyTimestamps));
+        } catch(e) {}
+    }
+
+    function loadData() {
+        try {
+            var keys = localStorage.getItem('nowvipok_keys');
+            if (keys) VALID_KEYS = JSON.parse(keys);
+            var used = localStorage.getItem('nowvipok_used_ips');
+            if (used) usedIPs = JSON.parse(used);
+            var ts = localStorage.getItem('nowvipok_timestamps');
+            if (ts) keyTimestamps = JSON.parse(ts);
+        } catch(e) {}
+    }
+
+    // ========== ẨN/HIỆN THÔNG TIN KEY ==========
+    function showKeyInfo(key, timestamp, ip) {
+        var info = document.getElementById('keyInfo');
+        info.style.display = 'block';
+        document.getElementById('infoKey').textContent = key;
+        document.getElementById('infoTime').textContent = new Date(timestamp).toLocaleString('vi-VN');
+        var expireTime = new Date(timestamp + 24 * 60 * 60 * 1000);
+        document.getElementById('infoExpire').textContent = expireTime.toLocaleString('vi-VN');
+        document.getElementById('infoIP').textContent = ip || '---';
+        document.getElementById('infoRemain').textContent = '24h 0m 0s';
+        document.getElementById('infoRemain').style.color = '#ff1493';
+        
+        document.getElementById('extInfoGrid').style.display = 'grid';
+        document.getElementById('extKey').textContent = key;
+        document.getElementById('extTime').textContent = new Date(timestamp).toLocaleString('vi-VN');
+        document.getElementById('extExpire').textContent = expireTime.toLocaleString('vi-VN');
+        document.getElementById('extRemain').textContent = '24h 0m 0s';
+        document.getElementById('extRemain').style.color = '#ff1493';
+        
+        startCountdown(timestamp);
+    }
+
+    function hideKeyInfo() {
+        document.getElementById('keyInfo').style.display = 'none';
+        document.getElementById('extInfoGrid').style.display = 'none';
+        document.getElementById('extKey').textContent = '---';
+        document.getElementById('extTime').textContent = '---';
+        document.getElementById('extExpire').textContent = '---';
+        document.getElementById('extRemain').textContent = '---';
+        document.getElementById('infoRemain').textContent = '---';
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+    }
+
+    function startCountdown(timestamp) {
+        if (countdownInterval) clearInterval(countdownInterval);
+        countdownInterval = setInterval(function() {
+            var now = Date.now();
+            var remaining = timestamp + 24 * 60 * 60 * 1000 - now;
+            if (remaining <= 0) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+                document.getElementById('infoRemain').textContent = 'Hết hạn';
+                document.getElementById('infoRemain').style.color = '#d87093';
+                document.getElementById('extRemain').textContent = 'Hết hạn';
+                document.getElementById('extRemain').style.color = '#d87093';
+                var ip = getDeviceIP();
+                if (usedIPs[ip]) {
+                    delete usedIPs[ip];
+                    saveData();
+                    hideKeyInfo();
+                    keyInput.value = '';
+                    showToast('⏳ Key đã hết hạn! Lấy key mới.', 'error');
+                }
+                return;
+            }
+            var hours = Math.floor(remaining / (60 * 60 * 1000));
+            var mins = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
+            var secs = Math.floor((remaining % (60 * 1000)) / 1000);
+            var remainStr = hours + 'h ' + mins + 'm ' + secs + 's';
+            document.getElementById('infoRemain').textContent = remainStr;
+            document.getElementById('infoRemain').style.color = '#ff1493';
+            document.getElementById('extRemain').textContent = remainStr;
+            document.getElementById('extRemain').style.color = '#ff1493';
+        }, 1000);
+    }
+
+    // ========== LẤY KEY ==========
+    function getKey() {
+        var ip = getDeviceIP();
+        currentIP = ip;
+
+        // Kiểm tra IP đã có key chưa
+        if (usedIPs[ip]) {
+            var used = usedIPs[ip];
+            if (Date.now() - used.timestamp < 24 * 60 * 60 * 1000) {
+                keyInput.value = used.key;
+                showKeyInfo(used.key, used.timestamp, ip);
+                showToast('ℹ️ Bạn đã có key: ' + used.key, 'info');
+                return;
+            } else {
+                delete usedIPs[ip];
+                saveData();
+                hideKeyInfo();
+            }
+        }
+
+        // Kiểm tra key trống
+        var usedKeys = Object.values(usedIPs).map(function(u) { return u.key; });
+        var available = VALID_KEYS.filter(function(k) { return usedKeys.indexOf(k) === -1; });
+
+        if (available.length === 0) {
+            var newKeys = generateKeys(500);
+            VALID_KEYS = VALID_KEYS.concat(newKeys);
+            available = newKeys;
+            saveData();
+            showToast('🔄 Đã tạo thêm 500 key mới!', 'info');
+        }
+
+        var selectedKey = available[0];
+        var timestamp = Date.now();
+        usedIPs[ip] = {
+            key: selectedKey,
+            timestamp: timestamp
+        };
+        keyTimestamps[selectedKey] = timestamp;
+        saveData();
+
+        keyInput.value = selectedKey;
+        showKeyInfo(selectedKey, timestamp, ip);
+        showToast('🎁 Key đã được cấp: ' + selectedKey, 'success');
+        renderKeyList();
+        updateKeyStatus();
+    }
+
+    // ========== KEY SYSTEM ==========
+    function isKeyExpired(key){
+        if(key === ADMIN_KEY) return false;
+        if(!keyTimestamps[key]) return true;
+        return Date.now() - keyTimestamps[key] > 24 * 60 * 60 * 1000;
+    }
+
+    function isValidKey(key){
+        var trimmed = key.trim().toUpperCase();
+        if(trimmed === ADMIN_KEY) return true;
+        for(var i=0; i<VALID_KEYS.length; i++){
+            if(VALID_KEYS[i] === trimmed){
+                return !isKeyExpired(VALID_KEYS[i]);
+            }
+        }
+        return false;
+    }
+
+    function getTimeLeft(key){
+        if(key === ADMIN_KEY) return 'Vô hạn';
+        if(!keyTimestamps[key]) return 'Hết hạn';
+        var remaining = keyTimestamps[key] + 24*60*60*1000 - Date.now();
+        if(remaining <= 0) return 'Hết hạn';
+        var hours = Math.floor(remaining / (60*60*1000));
+        var mins = Math.floor((remaining % (60*60*1000)) / (60*1000));
+        var secs = Math.floor((remaining % (60*1000)) / 1000);
+        return hours + 'h ' + mins + 'm ' + secs + 's';
+    }
+
+    // ========== DOM ==========
+    var toast = document.getElementById('toast');
+    var statActive = document.getElementById('statActive');
+    var statStatus = document.getElementById('statStatus');
+    var statKills = document.getElementById('statKills');
+    var buttons = document.querySelectorAll('[data-toggle]');
+    var btnAll = document.getElementById('btnAll');
+    var btnStart = document.getElementById('btnStart');
+    var hamburger = document.getElementById('hamburger');
+    var drawer = document.getElementById('drawer');
+    var discordBtn = document.getElementById('discordBtn');
+    var infoBtn = document.getElementById('infoBtn');
+    var resetDrawerBtn = document.getElementById('resetDrawerBtn');
+    var adminPanelBtn = document.getElementById('adminPanelBtn');
+    var logoutBtn = document.getElementById('logoutBtn');
+    var keyOverlay = document.getElementById('keyOverlay');
+    var keyInput = document.getElementById('keyInput');
+    var keySubmit = document.getElementById('keySubmit');
+    var getKeyBtn = document.getElementById('getKeyBtn');
+    var keyError = document.getElementById('keyError');
+    var keyStatus = document.getElementById('keyStatus');
+    var mainMenu = document.getElementById('mainMenu');
+    var adminPanel = document.getElementById('adminPanel');
+    var adminKeyInput = document.getElementById('adminKeyInput');
+    var adminAddKey = document.getElementById('adminAddKey');
+    var adminDelInput = document.getElementById('adminDelInput');
+    var adminDelKey = document.getElementById('adminDelKey');
+    var keyList = document.getElementById('keyList');
+    var statusMap = {};
+    var activeCount = 0;
+    var killCount = 0;
+
+    function renderKeyList(){
+        if (!isAdmin) return;
+        var html = '';
+        html += '<div class="key-item">' +
+                '<span class="k" style="color:#ff1493;">⭐ ' + ADMIN_KEY + '</span>' +
+                '<span class="t" style="color:#ff1493;">Vô hạn</span>' +
+                '<span class="del-key" style="opacity:0.3;">✖</span>' +
+                '</div>';
+        VALID_KEYS.forEach(function(k){
+            var expired = isKeyExpired(k);
+            var time = getTimeLeft(k);
+            var isUsed = Object.values(usedIPs).some(function(u) { return u.key === k; });
+            var status = isUsed ? (expired ? '⏳ Hết hạn' : '✅ ' + time) : '⚪ Trống';
+            html += '<div class="key-item">' +
+                    '<span class="k">' + k + '</span>' +
+                    '<span class="t">' + status + '</span>' +
+                    '<span class="del-key" data-key="' + k + '">✖</span>' +
+                    '</div>';
+        });
+        keyList.innerHTML = html || '<div style="color:#ff69b488;font-size:11px;">Chưa có key</div>';
+        document.querySelectorAll('.del-key').forEach(function(el){
+            var key = el.getAttribute('data-key');
+            if(key){
+                el.addEventListener('click', function(){
+                    var k = this.getAttribute('data-key');
+                    var idx = VALID_KEYS.indexOf(k);
+                    if(idx > -1){
+                        VALID_KEYS.splice(idx, 1);
+                        delete keyTimestamps[k];
+                        for (var ip in usedIPs) {
+                            if (usedIPs[ip].key === k) delete usedIPs[ip];
+                        }
+                        saveData();
+                        renderKeyList();
+                        showToast('🗑️ Đã xóa key: ' + k, 'info');
+                    }
+                });
+            }
+        });
+    }
+
+    function updateKeyStatus(){
+        if(currentKey && isValidKey(currentKey)){
+            var expired = isKeyExpired(currentKey);
+            var time = getTimeLeft(currentKey);
+            var isAdminNow = currentKey === ADMIN_KEY;
+            keyStatus.innerHTML = '🔑 Key: <span style="color:' + (isAdminNow ? '#ff1493' : '#ff1493') + ';">' + currentKey + '</span> · ' +
+                                  (isAdminNow ? '⭐ Admin (vô hạn)' : (expired ? '❌ Đã hết hạn' : '⏳ Còn ' + time));
+        }else{
+            keyStatus.innerHTML = '⏳ Nhập key để đăng nhập';
+        }
+    }
+
+    setInterval(updateKeyStatus, 1000);
+
+    function loginWithKey(){
+        var inputKey = keyInput.value.trim();
+        if(!inputKey){
+            keyError.textContent = '⚠️ Vui lòng nhập key!';
+            return;
+        }
+        if(isValidKey(inputKey)){
+            isLoggedIn = true;
+            currentKey = inputKey.toUpperCase();
+            isAdmin = currentKey === ADMIN_KEY;
+            keyOverlay.style.display = 'none';
+            mainMenu.style.display = 'block';
+            if(isAdmin){
+                adminPanel.style.display = 'block';
+                showToast('✅ Đăng nhập Admin thành công!', 'success');
+            }else{
+                adminPanel.style.display = 'none';
+                showToast('✅ Đăng nhập thành công!', 'success');
+            }
+            keyError.textContent = '';
+            keyInput.value = '';
+            var ip = getDeviceIP();
+            var ts = keyTimestamps[currentKey];
+            if(ts){
+                showKeyInfo(currentKey, ts, ip);
+            }
+            renderKeyList();
+            updateKeyStatus();
+        }else{
+            var exists = VALID_KEYS.some(function(k){ return k === inputKey.toUpperCase(); });
+            if(exists){
+                keyError.textContent = '⛔ Key đã hết hạn (24h). Liên hệ admin!';
+                showToast('⛔ Key đã hết hạn!', 'error');
+            }else{
+                keyError.textContent = '❌ Key không hợp lệ. Liên hệ admin Nowprx!';
+                showToast('❌ Key sai! Liên hệ admin Nowprx.', 'error');
+            }
+            keyInput.value = '';
+            keyInput.focus();
+        }
+    }
+
+    function addKey(){
+        if (!isAdmin) { showToast('⛔ Vui lòng đăng nhập admin!', 'error'); return; }
+        var newKey = adminKeyInput.value.trim().toUpperCase();
+        if(!newKey){ showToast('⚠️ Nhập key cần thêm!', 'error'); return; }
+        if(newKey === ADMIN_KEY){ showToast('⚠️ Key này là admin key!', 'error'); adminKeyInput.value = ''; return; }
+        if(VALID_KEYS.indexOf(newKey) > -1){ showToast('⚠️ Key đã tồn tại!', 'error'); adminKeyInput.value = ''; return; }
+        VALID_KEYS.push(newKey);
+        keyTimestamps[newKey] = Date.now();
+        saveData();
+        renderKeyList();
+        adminKeyInput.value = '';
+        showToast('✅ Đã thêm key: ' + newKey + ' (24h)', 'success');
+    }
+
+    function deleteKey(){
+        if (!isAdmin) { showToast('⛔ Vui lòng đăng nhập admin!', 'error'); return; }
+        var delKey = adminDelInput.value.trim().toUpperCase();
+        if(!delKey){ showToast('⚠️ Nhập key cần xóa!', 'error'); return; }
+        if(delKey === ADMIN_KEY){ showToast('⚠️ Không thể xóa admin key!', 'error'); adminDelInput.value = ''; return; }
+        var idx = VALID_KEYS.indexOf(delKey);
+        if(idx === -1){ showToast('❌ Không tìm thấy key: ' + delKey, 'error'); adminDelInput.value = ''; return; }
+        VALID_KEYS.splice(idx, 1);
+        delete keyTimestamps[delKey];
+        for (var ip in usedIPs) { if (usedIPs[ip].key === delKey) delete usedIPs[ip]; }
+        saveData();
+        renderKeyList();
+        adminDelInput.value = '';
+        showToast('🗑️ Đã xóa key: ' + delKey, 'info');
+    }
+
+    function logout(){
+        isLoggedIn = false;
+        currentKey = null;
+        isAdmin = false;
+        mainMenu.style.display = 'none';
+        keyOverlay.style.display = 'flex';
+        adminPanel.style.display = 'none';
+        keyInput.value = '';
+        keyError.textContent = '';
+        hideKeyInfo();
+        buttons.forEach(function(btn){
+            var toggle=btn.getAttribute('data-toggle');
+            if(toggle){ if(getStatus(btn)) setStatus(btn,false); }
+        });
+        killCount=0; statKills.textContent='0';
+        drawer.classList.remove('open'); hamburger.classList.remove('active');
+        updateKeyStatus();
+        showToast('🚪 Đã đăng xuất', 'info');
+    }
+
+    function updateStats(){
+        activeCount=0;
+        buttons.forEach(function(btn){
+            var toggle=btn.getAttribute('data-toggle');
+            if(toggle && statusMap[toggle]===true) activeCount++;
+        });
+        statActive.textContent=activeCount;
+        statStatus.textContent=activeCount>0?'✅':'⏸️';
+        if(activeCount>0){statActive.classList.add('on');}else{statActive.classList.remove('on');}
+        statKills.textContent=killCount;
+    }
+
+    function setStatus(btn,state){
+        var status=btn.querySelector('.status');
+        if(status) status.textContent=state?'ON':'OFF';
+        if(state){btn.classList.add('active');}else{btn.classList.remove('active');}
+        var toggle=btn.getAttribute('data-toggle');
+        if(toggle) statusMap[toggle]=state;
+        updateStats();
+    }
+
+    function getStatus(btn){
+        var status=btn.querySelector('.status');
+        if(status) return status.textContent==='ON';
+        return false;
+    }
+
+    function showToast(msg,type){
+        var icon = type==='success'?'✅':type==='info'?'ℹ️':type==='error'?'❌':'';
+        toast.innerHTML='<span class="toast-icon">'+icon+'</span><span>'+msg+'</span>';
+        toast.className='toast '+(type||'');
+    }
+
+    function toggleButton(btn){
+        var current=getStatus(btn);
+        var newState=!current;
+        var toggle=btn.getAttribute('data-toggle');
+        var label=btn.querySelector('.label')?btn.querySelector('.label').textContent.trim():toggle.toUpperCase();
+        setStatus(btn,newState);
+        showToast((newState?'ĐÃ BẬT':'ĐÃ TẮT')+' · '+label,newState?'success':'');
+        if(window.Android){
+            if(toggle === 'aimlock') Android.toggleAimlock(newState);
+            else if(toggle === 'aimhead') Android.toggleHeadshot(newState);
+            else if(toggle === 'aimbody') Android.toggleHeadshot(newState);
+            else if(toggle === 'aimneck') Android.toggleHeadshot(newState);
+            else if(toggle === 'esp') Android.toggleEsp(newState);
+            else if(toggle === 'antiban') Android.toggleEsp(newState);
+        }
+    }
+
+    function openGameDirect(){
+        try{ var intent = new Intent('android.intent.action.MAIN'); intent.setPackage('com.dts.freefireth'); intent.addCategory('android.intent.category.LAUNCHER'); startActivity(intent); showToast('🚀 ĐANG MỞ FREE FIRE ...','success'); return true; }catch(e){}
+        try{ window.location.href='intent://com.dts.freefireth/#Intent;package=com.dts.freefireth;end'; showToast('🚀 ĐANG MỞ FREE FIRE ...','success'); return true; }catch(e){}
+        try{ window.location.href='freefire://'; showToast('🚀 ĐANG MỞ FREE FIRE ...','success'); return true; }catch(e){}
+        try{ window.open('freefire://','_system'); showToast('🚀 ĐANG MỞ FREE FIRE ...','success'); return true; }catch(e){}
+        showToast('⚠️ KHÔNG THỂ MỞ GAME. MỞ THỦ CÔNG.','error');
+        return false;
+    }
+
+    // ========== EVENTS ==========
+    keySubmit.addEventListener('click', loginWithKey);
+    keyInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') loginWithKey(); });
+    keyInput.focus();
+
+    getKeyBtn.addEventListener('click', getKey);
+
+    adminAddKey.addEventListener('click', addKey);
+    adminDelKey.addEventListener('click', deleteKey);
+    adminKeyInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') addKey(); });
+    adminDelInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') deleteKey(); });
+
+    buttons.forEach(function(btn){
+        btn.addEventListener('click', function(e){
+            e.stopPropagation();
+            toggleButton(this);
+        });
+    });
+
+    btnAll.addEventListener('click', function(){
+        buttons.forEach(function(btn){
+            var toggle=btn.getAttribute('data-toggle');
+            if(toggle){
+                if(!getStatus(btn)){ setStatus(btn, true);
+                if(window.Android){
+                    if(toggle === 'aimlock') Android.toggleAimlock(true);
+                    else if(toggle === 'aimhead') Android.toggleHeadshot(true);
+                    else if(toggle === 'aimbody') Android.toggleHeadshot(true);
+                    else if(toggle === 'aimneck') Android.toggleHeadshot(true);
+                    else if(toggle === 'esp') Android.toggleEsp(true);
+                    else if(toggle === 'antiban') Android.toggleEsp(true);
+                }}
+            }
+        });
+        showToast('BẬT TẤT CẢ ' + activeCount + ' TÍNH NĂNG','success');
+    });
+
+    btnStart.addEventListener('click', function(){
+        killCount += Math.floor(Math.random() * 3) + 1;
+        statKills.textContent = killCount;
+        this.style.transform='scale(0.95)';
+        setTimeout(function(){btnStart.style.transform='';}, 150);
+        openGameDirect();
+    });
+
+    hamburger.addEventListener('click', function(e){
+        e.stopPropagation();
+        this.classList.toggle('active');
+        drawer.classList.toggle('open');
+    });
+
+    document.addEventListener('click', function(e){
+        if(!drawer.contains(e.target) && !hamburger.contains(e.target)){
+            drawer.classList.remove('open');
+            hamburger.classList.remove('active');
+        }
+    });
+
+    discordBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        window.open(DISCORD_LINK, '_blank');
+        showToast('💬 ĐANG MỞ DISCORD ...','info');
+        drawer.classList.remove('open');
+        hamburger.classList.remove('active');
+    });
+
+    infoBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        showToast('👑 Nowprx · Tiktok: nowprx · FF Ultra v5.0','info');
+        drawer.classList.remove('open');
+        hamburger.classList.remove('active');
+    });
+
+    resetDrawerBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        buttons.forEach(function(btn){
+            var toggle=btn.getAttribute('data-toggle');
+            if(toggle){
+                if(getStatus(btn)){ setStatus(btn, false);
+                if(window.Android){
+                    if(toggle === 'aimlock') Android.toggleAimlock(false);
+                    else if(toggle === 'aimhead') Android.toggleHeadshot(false);
+                    else if(toggle === 'aimbody') Android.toggleHeadshot(false);
+                    else if(toggle === 'aimneck') Android.toggleHeadshot(false);
+                    else if(toggle === 'esp') Android.toggleEsp(false);
+                    else if(toggle === 'antiban') Android.toggleEsp(false);
+                }}
+            }
+        });
+        killCount=0; statKills.textContent='0';
+        showToast('🔄 ĐÃ RESET TẤT CẢ','info');
+        drawer.classList.remove('open');
+        hamburger.classList.remove('active');
+    });
+
+    adminPanelBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        if(isAdmin){
+            mainMenu.style.display = 'none';
+            keyOverlay.style.display = 'flex';
+            adminPanel.style.display = 'block';
+            document.querySelector('.key-box .sub').style.display = 'none';
+            document.querySelector('.key-box .key-status').style.display = 'none';
+            document.querySelector('.key-box .footer-key').style.display = 'none';
+            document.getElementById('keyInput').style.display = 'none';
+            document.getElementById('keySubmit').style.display = 'none';
+            document.getElementById('keyError').style.display = 'none';
+            var backBtn = document.createElement('button');
+            backBtn.className = 'btn-key';
+            backBtn.textContent = '🔙 QUAY LẠI MENU';
+            backBtn.style.background = 'linear-gradient(135deg,#ff69b4,#ff1493)';
+            backBtn.style.marginTop = '12px';
+            backBtn.id = 'backToMenuBtn';
+            backBtn.addEventListener('click', function(){
+                mainMenu.style.display = 'block';
+                keyOverlay.style.display = 'none';
+                adminPanel.style.display = 'none';
+                document.querySelector('.key-box .sub').style.display = 'block';
+                document.querySelector('.key-box .key-status').style.display = 'block';
+                document.querySelector('.key-box .footer-key').style.display = 'block';
+                document.getElementById('keyInput').style.display = 'block';
+                document.getElementById('keySubmit').style.display = 'block';
+                document.getElementById('keyError').style.display = 'block';
+                var oldBack = document.getElementById('backToMenuBtn');
+                if(oldBack) oldBack.remove();
+                renderKeyList();
+                updateKeyStatus();
+            });
+            var existingBack = document.getElementById('backToMenuBtn');
+            if(existingBack) existingBack.remove();
+            document.querySelector('.key-box .admin-panel').appendChild(backBtn);
+            showToast('⚙️ Đang quản lý key','info');
+        }else{
+            showToast('⛔ Chỉ admin mới có quyền truy cập!','error');
+        }
+        drawer.classList.remove('open');
+        hamburger.classList.remove('active');
+    });
+
+    logoutBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        logout();
+        drawer.classList.remove('open');
+        hamburger.classList.remove('active');
+    });
+
+    // ========== INIT ==========
+    loadData();
+
+    // Tạo key nếu chưa có
+    if (!VALID_KEYS || VALID_KEYS.length === 0) {
+        VALID_KEYS = generateKeys(500);
+        VALID_KEYS.forEach(function(k) { keyTimestamps[k] = Date.now(); });
+        saveData();
+    }
+
+    // Kiểm tra IP hiện tại - CHỈ HIỆN KEY NẾU CÒN HẠN
+    var ip = getDeviceIP();
+    if (usedIPs[ip]) {
+        var used = usedIPs[ip];
+        if (Date.now() - used.timestamp < 24 * 60 * 60 * 1000) {
+            keyInput.value = used.key;
+            showKeyInfo(used.key, used.timestamp, ip);
+        } else {
+            delete usedIPs[ip];
+            saveData();
+            hideKeyInfo();
+        }
+    } else {
+        hideKeyInfo();
+    }
+
+    buttons.forEach(function(btn){
+        var toggle=btn.getAttribute('data-toggle');
+        if(toggle) statusMap[toggle]=false;
+    });
+    renderKeyList();
+    updateStats();
+    updateKeyStatus();
+    console.log('[+] Nowvipok Ultra loaded. Owner: Nowprx | Discord: SyTx3hZYN');
+    console.log('[+] Admin Key: ' + ADMIN_KEY + ' (vô hạn)');
+})();
+</script>
+</body>
+</html>
